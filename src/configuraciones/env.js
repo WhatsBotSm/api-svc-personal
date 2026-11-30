@@ -4,6 +4,11 @@ const obligatorias = [
   'DB_HOST', 'DB_PORT', 'DB_USER', 'DB_PASSWORD', 'DB_NAME',
   'INTERNAL_TOKEN', 'JWT_PRIVATE_KEY_PATH', 'JWT_PUBLIC_KEY_PATH',
 ]
+// Con la API real de la CSI configurada, el JWT que ella pide es obligatorio (Dual.pdf: emisor, audiencia,
+// clave de firma y expiración acordados entre las áreas técnicas).
+if (process.env.API_URL_UNIVERSIDAD) {
+  obligatorias.push('UNIVERSIDAD_JWT_SECRET', 'UNIVERSIDAD_JWT_ISSUER', 'UNIVERSIDAD_JWT_AUDIENCE')
+}
 const faltantes = obligatorias.filter((k) => !process.env[k])
 if (faltantes.length) {
   throw new Error(`Faltan variables de entorno: ${faltantes.join(', ')}`)
@@ -28,6 +33,10 @@ export const env = {
   NUM_REQ_MAX_ACCESO: Number(process.env.NUM_REQ_MAX_ACCESO ?? 20),
   CORS_ORIGIN: process.env.CORS_ORIGIN?.split(',') ?? true,
   USE_DEMO_UNIVERSIDAD: process.env.USE_DEMO_UNIVERSIDAD === 'true',
-  API_URL_UNIVERSIDAD: process.env.API_URL_UNIVERSIDAD,
-  API_KEY_UNIVERSIDAD: process.env.API_KEY_UNIVERSIDAD,
+  API_URL_UNIVERSIDAD: process.env.API_URL_UNIVERSIDAD?.replace(/\/$/, ''),
+  UNIVERSIDAD_JWT_SECRET: process.env.UNIVERSIDAD_JWT_SECRET,
+  UNIVERSIDAD_JWT_ISSUER: process.env.UNIVERSIDAD_JWT_ISSUER,
+  UNIVERSIDAD_JWT_AUDIENCE: process.env.UNIVERSIDAD_JWT_AUDIENCE,
+  UNIVERSIDAD_JWT_EXPIRA: process.env.UNIVERSIDAD_JWT_EXPIRA ?? '5m',
+  TIMEOUT_UNIVERSIDAD_MS: Number(process.env.TIMEOUT_UNIVERSIDAD_MS ?? 3000),
 }
