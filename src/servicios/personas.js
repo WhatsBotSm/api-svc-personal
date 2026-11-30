@@ -102,3 +102,10 @@ export async function listarMentores(filtros) {
     nombre_completo: (await armarPersona(f, tipoPersona(f.tipo))).nombre_completo,
   }))
 }
+// GET /internal/cuentas/:id. academy y docs lo consultan para no aceptar tokens de cuentas desactivadas
+// y usar el rol y los permisos vigentes (los mismos que lee verificaToken aquí en cada petición).
+export async function obtenerEstadoCuenta(id) {
+  const fila = await catUserDao.estado(validarId(id, 'id_cat_user'))
+  if (!fila) throw new HttpError(404, 'Cuenta no encontrada')
+  return fila
+}

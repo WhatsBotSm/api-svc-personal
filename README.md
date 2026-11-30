@@ -55,6 +55,7 @@ scripts/                Pruebas manuales contra la BD
 | GET | `/enlace/mentores` | JWT · rol `ENLACE_DUAL` |
 | POST | `/internal/personas/resolver` | `x-internal-token` |
 | GET | `/internal/personal-dual`, `/internal/personal-dual/:id` | `x-internal-token` |
+| GET | `/internal/cuentas/:id` | `x-internal-token`. `{ id_cat_user, activo, rol, permisos }`; academy y docs lo usan para rechazar cuentas desactivadas |
 
 ## Contrato con los otros servicios
 
