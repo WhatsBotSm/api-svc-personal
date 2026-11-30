@@ -110,7 +110,8 @@ export function validarMiPerfil(b = {}, actual) {
     nombre = validarNombreLocal({
       nombre: b.nombre,
       apellido_paterno: b.apellido_paterno ?? actual.apellido_paterno,
-      apellido_materno: b.apellido_materno,
+      // Si no lo manda se conserva el actual; con "" o null se borra a propósito
+      apellido_materno: b.apellido_materno !== undefined ? b.apellido_materno : actual.apellido_materno,
     })
   }
   return { correo, telefono, nombre }
