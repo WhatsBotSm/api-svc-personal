@@ -66,7 +66,10 @@ export async function resolverPersonas(body) {
   const filas = idsPersona.length ? await personaDao.buscarPorIds(idsPersona) : []
 
   // El rol de la cuenta decide si se consulta la Universidad (ALUMNO o MENTOR_ACADEMICO)
-  const armadas = await mapLimitado(filas, async (f) => [f.id_persona, await armarPersona(f, tipoPersona(f.rol))])
+  // rol va en la respuesta para que academy no cree, por ejemplo, un perfil de alumno sobre un mentor
+  const armadas = await mapLimitado(filas, async (f) => [
+    f.id_persona, { ...(await armarPersona(f, tipoPersona(f.rol))), rol: f.rol ?? null },
+  ])
   const porId = new Map(armadas)
 
   const personas = {}
