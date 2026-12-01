@@ -65,3 +65,11 @@ export const cambiarHash = (id, hash, x = db) =>
 // Origen: PUT /auth/me (el usuario es el correo)
 export const cambiarUsuario = (id, usuario, x = db) =>
   x.query(`UPDATE cat_user SET usuario = $1 WHERE id_cat_user = $2`, [usuario, id])
+
+// Para /internal/cuentas/:id: lo mínimo que otro servicio necesita para aceptar un token
+export const estado = (id, x = db) =>
+  x.one(
+    `SELECT id_cat_user, activo, cat_roles #>> '{}' AS rol, cat_permisos AS permisos
+       FROM cat_user WHERE id_cat_user = $1`,
+    [id],
+  )

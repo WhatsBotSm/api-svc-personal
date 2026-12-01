@@ -3,3 +3,5 @@ node_modules/
 .pgdata/
 dist/
 keys/
+seed-map.json
+.DS_Store

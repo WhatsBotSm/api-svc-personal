@@ -4,7 +4,7 @@ import { PERFILES } from '../configuraciones/perfiles.js'
 import * as personaDao from '../dao/persona.js'
 import * as catUserDao from '../dao/catUser.js'
 import { firmarToken } from '../funciones/seguridad/tokens.js'
-import { consultarPersona } from '../funciones/universidad/clienteUniversidad.js'
+import { consultarPersona, universidadConectada } from '../funciones/universidad/clienteUniversidad.js'
 import { HttpError } from '../funciones/utilerias/httpError.js'
 import { tipoPersona } from '../funciones/utilerias/nombre.js'
 import { traducirErrorBd } from '../funciones/utilerias/errorBd.js'
@@ -57,8 +57,13 @@ export async function login(b = {}) {
 export async function registrar(b = {}) {
   const d = validarRegistro(b)
 
-  // El nombre lo entrega la Universidad; si no la conoce, se captura a mano.
+  // El nombre lo entrega la Universidad. Con la CSI real, ella confirma que la matrícula es de un alumno
+  // (Dual.pdf): si no la conoce no hay autorregistro, y si no responde se devuelve 503 en vez de dejar
+  // pasar a alguien sin validar. Solo en demo/piloto sin CSI se permite capturar el nombre a mano.
   const deApi = await consultarPersona('ALUMNO', d.matricula)
+  if (!deApi && universidadConectada()) {
+    throw new HttpError(400, 'La matrícula no aparece como alumno de la Universidad. Verifícala o acude con el Enlace de Educación Dual')
+  }
   const nombre = deApi
     ? null
     : validarNombreLocal(b, 'No se encontró la matrícula en la Universidad: captura tu nombre y apellidos')

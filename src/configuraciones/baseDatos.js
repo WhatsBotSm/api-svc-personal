@@ -8,7 +8,13 @@ export const pool = new pg.Pool({
     password: env.DB.password,
     database: env.DB.database,
     options: '-c search_path=public',
+    connectionTimeoutMillis: 5000, // sin esto, con la BD inalcanzable la petición se queda colgada
+    idleTimeoutMillis: 30000,
 })
+
+// Una conexión ociosa que se corta (reinicio de la BD, red) emite 'error' en el pool;
+// sin este manejador Node termina el proceso.
+pool.on('error', (err) => console.error('[baseDatos] conexión ociosa perdida:', err.message))
 
 // Mismos tres helpers para el pool y para el cliente de una transacción,
 // así cada función de dao/ sirve dentro y fuera de una transacción.

@@ -1,7 +1,7 @@
 import * as personaDao from '../dao/persona.js'
 import * as personalDualDao from '../dao/personalDual.js'
 import * as catUserDao from '../dao/catUser.js'
-import { consultarPersona } from '../funciones/universidad/clienteUniversidad.js'
+import { consultarPersona, UniversidadNoDisponible } from '../funciones/universidad/clienteUniversidad.js'
 import { nombreCompleto, tipoPersona } from '../funciones/utilerias/nombre.js'
 import { HttpError } from '../funciones/utilerias/httpError.js'
 import { validarId } from '../funciones/validaciones/usuarios.js'
@@ -18,16 +18,22 @@ export async function mapLimitado(lista, fn) {
   return salida
 }
 
-// Las personas con origen 'API' se guardan sin nombre y se completan aquí en cada lectura.
+// Las personas con origen 'API' se guardan sin nombre y se completan aquí en cada lectura. La CSI entrega el
+// nombre completo en un solo campo y nunca el teléfono (Dual.pdf): el teléfono es siempre el que la persona
+// capturó en UTTEC-DUAL. Si la CSI no responde, el listado no se cae: se muestra sin nombre.
 export async function hidratarPersona(persona, tipo) {
   if (!persona || !tipo || persona.origen_datos !== 'API') return persona
-  const datos = await consultarPersona(tipo, persona.id_externo)
+  let datos = null
+  try {
+    datos = await consultarPersona(tipo, persona.id_externo)
+  } catch (e) {
+    if (!(e instanceof UniversidadNoDisponible)) throw e
+  }
   return {
     ...persona,
-    nombre: datos?.nombre ?? persona.nombre ?? '(sin datos de la Universidad)',
-    apellido_paterno: datos?.apellido_paterno ?? persona.apellido_paterno ?? '',
-    apellido_materno: datos?.apellido_materno ?? persona.apellido_materno ?? '',
-    telefono: persona.telefono ?? datos?.telefono ?? null,
+    nombre: datos?.nombre_completo ?? persona.nombre ?? '(sin datos de la Universidad)',
+    apellido_paterno: datos ? null : persona.apellido_paterno ?? null,
+    apellido_materno: datos ? null : persona.apellido_materno ?? null,
   }
 }
 
@@ -55,6 +61,9 @@ const resumenPersonalDual = (f) => ({
   id_empresa: f.id_empresa,
   id_persona: f.id_persona,
   activo: f.activo ?? false,
+  // Los formatos oficiales piden el grado académico junto al nombre (ej. ING. JUAN MANUEL PÉREZ LÓPEZ)
+  grado_academico: f.grado_academico ?? null,
+  puesto: f.puesto ?? null,
 })
 
 // POST /internal/personas/resolver
@@ -66,7 +75,10 @@ export async function resolverPersonas(body) {
   const filas = idsPersona.length ? await personaDao.buscarPorIds(idsPersona) : []
 
   // El rol de la cuenta decide si se consulta la Universidad (ALUMNO o MENTOR_ACADEMICO)
-  const armadas = await mapLimitado(filas, async (f) => [f.id_persona, await armarPersona(f, tipoPersona(f.rol))])
+  // rol va en la respuesta para que academy no cree, por ejemplo, un perfil de alumno sobre un mentor
+  const armadas = await mapLimitado(filas, async (f) => [
+    f.id_persona, { ...(await armarPersona(f, tipoPersona(f.rol))), rol: f.rol ?? null },
+  ])
   const porId = new Map(armadas)
 
   const personas = {}
@@ -101,4 +113,11 @@ export async function listarMentores(filtros) {
     id_empresa: f.id_empresa,
     nombre_completo: (await armarPersona(f, tipoPersona(f.tipo))).nombre_completo,
   }))
+}
+// GET /internal/cuentas/:id. academy y docs lo consultan para no aceptar tokens de cuentas desactivadas
+// y usar el rol y los permisos vigentes (los mismos que lee verificaToken aquí en cada petición).
+export async function obtenerEstadoCuenta(id) {
+  const fila = await catUserDao.estado(validarId(id, 'id_cat_user'))
+  if (!fila) throw new HttpError(404, 'Cuenta no encontrada')
+  return fila
 }
