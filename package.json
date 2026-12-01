@@ -9,7 +9,8 @@
     "start": "node app.js",
     "probar:dao": "node scripts/probar-dao.js",
     "probar:universidad": "node scripts/probar-universidad.js",
-    "crear:enlace": "node scripts/crear-enlace.js"
+    "crear:enlace": "node scripts/crear-enlace.js",
+    "seed:2": "node scripts/seed-2-cuentas-demo.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.0",

@@ -24,6 +24,7 @@ El servicio escucha en `PORT` (4001 por defecto) bajo el prefijo `BASE_API` (`/a
 | `npm start` | Arranque en producción |
 | `npm run probar:dao` | Prueba rápida de la capa de datos contra la BD configurada |
 | `npm run probar:universidad` | Cliente de la CSI contra un servidor falso (no usa la BD) |
+| `DEMO_PASSWORD='…' npm run seed:2` | Paso 2 de los seeds: cuentas de demostración (requiere el paso 1 de academy con `--demo`; ver su README) |
 | `npm run crear:enlace` | Crea la primera cuenta de Enlace en una base nueva (pide los datos; la contraseña no se muestra) |
 
 Los demás scripts de `scripts/probar-*.js` se ejecutan con `node scripts/<archivo>.js`.
