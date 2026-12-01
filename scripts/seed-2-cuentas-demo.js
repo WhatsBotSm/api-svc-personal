@@ -33,7 +33,7 @@ if (!empresas.demo1 || !empresas.demo2) {
 const CUENTAS = [
   { clave: 'mentor_ue1', rol: 'MENTOR_UE', correo: 'mentor.ue1.demo@uttec.test', nombre: 'Mónica', apellido_paterno: 'Herrera', apellido_materno: 'Lugo', puesto: 'Líder de desarrollo', id_empresa: empresas.demo1 },
   { clave: 'mentor_ue2', rol: 'MENTOR_UE', correo: 'mentor.ue2.demo@uttec.test', nombre: 'Ricardo', apellido_paterno: 'Salas', apellido_materno: 'Nieto', puesto: 'Jefe de infraestructura', id_empresa: empresas.demo2 },
-  { clave: 'mentor_academico', rol: 'MENTOR_ACADEMICO', correo: 'mentor.academico.demo@uttec.test', id_externo: 'EMP-0002', nombre: 'Héctor', apellido_paterno: 'Salgado', apellido_materno: 'Ibarra', grado_academico: 'Maestría' },
+  { clave: 'mentor_academico', rol: 'MENTOR_ACADEMICO', correo: 'mentor.academico.demo@uttec.test', id_externo: 'EMP-0002', nombre: 'Héctor', apellido_paterno: 'Salgado', apellido_materno: 'Ibarra', grado_academico: 'Mtro.' },
   { clave: 'alumno1', rol: 'ALUMNO', correo: 'alumno1.demo@uttec.test', matricula: '20231005', nombre: 'Daniela', apellido_paterno: 'Ortiz', apellido_materno: 'Reyes', programa: 'IDGS', cuatrimestre: 7 },
   { clave: 'alumno2', rol: 'ALUMNO', correo: 'alumno2.demo@uttec.test', matricula: '20231006', nombre: 'Carlos', apellido_paterno: 'Peña', apellido_materno: 'Gómez', programa: 'IDGS', cuatrimestre: 7 },
   { clave: 'alumno3', rol: 'ALUMNO', correo: 'alumno3.demo@uttec.test', matricula: '20231002', nombre: 'Luis', apellido_paterno: 'Mendoza', apellido_materno: 'Cruz', programa: 'ITIID-R', cuatrimestre: 7 },
