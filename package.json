@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch app.js",
+    "devmode": "node --watch app.js",
     "start": "node app.js",
     "probar:dao": "node scripts/probar-dao.js",
     "probar:universidad": "node scripts/probar-universidad.js",
