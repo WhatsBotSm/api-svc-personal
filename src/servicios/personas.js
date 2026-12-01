@@ -61,6 +61,9 @@ const resumenPersonalDual = (f) => ({
   id_empresa: f.id_empresa,
   id_persona: f.id_persona,
   activo: f.activo ?? false,
+  // Los formatos oficiales piden el grado académico junto al nombre (ej. ING. JUAN MANUEL PÉREZ LÓPEZ)
+  grado_academico: f.grado_academico ?? null,
+  puesto: f.puesto ?? null,
 })
 
 // POST /internal/personas/resolver
