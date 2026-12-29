@@ -55,7 +55,7 @@ scripts/                Pruebas manuales contra la BD
 | POST | `/auth/refresh` | JWT |
 | GET / POST | `/enlace/usuarios` | JWT · rol `ENLACE_DUAL` · permiso `personas:administrar` |
 | PUT | `/enlace/usuarios/:id` | Igual que la anterior |
-| GET | `/enlace/mentores` | JWT · rol `ENLACE_DUAL` |
+| GET | `/enlace/mentores` | JWT · rol `ENLACE_DUAL`. Incluye `activo` (estado de la cuenta) |
 | POST | `/internal/personas/resolver` | `x-internal-token` |
 | GET | `/internal/personal-dual`, `/internal/personal-dual/:id` | `x-internal-token` |
 | GET | `/internal/cuentas/:id` | `x-internal-token`. `{ id_cat_user, activo, rol, permisos }`; academy y docs lo usan para rechazar cuentas desactivadas |

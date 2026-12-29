@@ -104,13 +104,14 @@ export async function listarPersonalDual(filtros) {
   return filas.map(resumenPersonalDual)
 }
 
-// GET /enlace/mentores (misma salida que el boceto)
+// GET /enlace/mentores (la salida del boceto más activo: si su cuenta está activa)
 export async function listarMentores(filtros) {
   const filas = await personalDualDao.listar(validarFiltroPersonal(filtros))
   return mapLimitado(filas, async (f) => ({
     id_personal_dual: f.id_personal_dual,
     tipo: f.tipo,
     id_empresa: f.id_empresa,
+    activo: f.activo ?? false,
     nombre_completo: (await armarPersona(f, tipoPersona(f.tipo))).nombre_completo,
   }))
 }
