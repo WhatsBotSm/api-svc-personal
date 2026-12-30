@@ -16,6 +16,10 @@ export const crear = (d, x = db) =>
     [d.puesto ?? null, d.grado_academico ?? null, d.tipo, d.id_persona, d.id_empresa ?? null],
   )
 
+// Origen: PUT /auth/me del Mentor de UE
+export const actualizarGrado = (id, grado, x = db) =>
+  x.query('UPDATE personal_dual SET grado_academico = $1 WHERE id_personal_dual = $2', [grado, id])
+
 export const buscarPorId = (id, x = db) =>
   x.one(
     `SELECT ${COLUMNAS} ${DESDE}

@@ -50,7 +50,7 @@ scripts/                Pruebas manuales contra la BD
 |---|---|---|
 | GET | `/health` | Público (fuera de `BASE_API`) |
 | POST | `/auth/login`, `/auth/registro` | Público, con límite de intentos |
-| GET / PUT | `/auth/me` | JWT |
+| GET / PUT | `/auth/me` | JWT. `grado_academico` solo lo modifica el Mentor de UE |
 | PUT | `/auth/me/password` | JWT |
 | POST | `/auth/refresh` | JWT |
 | GET / POST | `/enlace/usuarios` | JWT · rol `ENLACE_DUAL` · permiso `personas:administrar` |

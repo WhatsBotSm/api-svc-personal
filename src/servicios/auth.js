@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs'
 import { db } from '../configuraciones/baseDatos.js'
 import { PERFILES } from '../configuraciones/perfiles.js'
 import * as personaDao from '../dao/persona.js'
+import * as personalDualDao from '../dao/personalDual.js'
 import * as catUserDao from '../dao/catUser.js'
 import { firmarToken } from '../funciones/seguridad/tokens.js'
 import { consultarPersona, universidadConectada } from '../funciones/universidad/clienteUniversidad.js'
@@ -34,6 +35,7 @@ export async function serializarUsuario(ctx) {
     id_externo: ctx.id_externo,
     datos_de_universidad: ctx.origen_datos === 'API',
     id_personal_dual: ctx.id_personal_dual ?? null,
+    grado_academico: ctx.grado_academico ?? null,
   }
 }
 
@@ -89,12 +91,13 @@ export async function registrar(b = {}) {
 
 // PUT /auth/me. `ctx` es req.user.
 export async function actualizarMe(ctx, b = {}) {
-  const { correo, telefono, nombre } = validarMiPerfil(b, ctx)
+  const { correo, telefono, nombre, grado_academico } = validarMiPerfil(b, ctx)
   try {
     await db.tx(async (t) => {
       await personaDao.actualizarContacto(ctx.id_persona, { telefono, correo }, t)
       await catUserDao.cambiarUsuario(ctx.id_cat_user, correo, t) // el usuario de acceso es el correo
       if (nombre) await personaDao.actualizarNombre(ctx.id_persona, nombre, t)
+      if (grado_academico !== undefined && ctx.id_personal_dual) await personalDualDao.actualizarGrado(ctx.id_personal_dual, grado_academico, t)
     })
   } catch (e) {
     throw traducirErrorBd(e)

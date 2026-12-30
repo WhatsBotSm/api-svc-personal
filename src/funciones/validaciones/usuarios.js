@@ -103,7 +103,9 @@ export function validarMiPerfil(b = {}, actual) {
   const correo = b.correo ? normalizarCorreo(b.correo) : actual.correo
   validarCorreo(correo)
   const telefono = b.telefono !== undefined ? opcional(b.telefono) : actual.telefono
-  validarLargos([['El teléfono', telefono, 30]])
+  // El Mentor de UE también captura su grado académico (los formatos lo piden junto al nombre)
+  const grado_academico = actual.rol === 'MENTOR_UE' && b.grado_academico !== undefined ? opcional(b.grado_academico) : undefined
+  validarLargos([['El teléfono', telefono, 30], ['El grado académico', grado_academico, 100]])
 
   let nombre = null
   if (actual.origen_datos === 'LOCAL' && b.nombre) {
@@ -114,7 +116,7 @@ export function validarMiPerfil(b = {}, actual) {
       apellido_materno: b.apellido_materno !== undefined ? b.apellido_materno : actual.apellido_materno,
     })
   }
-  return { correo, telefono, nombre }
+  return { correo, telefono, nombre, grado_academico }
 }
 
 // PUT /auth/me/password

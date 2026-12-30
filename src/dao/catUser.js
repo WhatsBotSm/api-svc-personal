@@ -21,7 +21,7 @@ export const cargarContexto = (id, x = db) =>
     `SELECT cu.id_cat_user, cu.usuario, cu.cat_roles #>> '{}' AS rol, cu.cat_modulos AS modulos,
             cu.cat_permisos AS permisos, cu.activo, cu.id_persona,
             p.nombre, p.apellido_paterno, p.apellido_materno, p.telefono, p.correo, p.id_externo, p.origen_datos,
-            pd.id_personal_dual, pd.id_empresa AS id_empresa_mentor
+            pd.grado_academico, pd.id_personal_dual, pd.id_empresa AS id_empresa_mentor
        FROM cat_user cu
        JOIN persona p ON p.id_persona = cu.id_persona
        LEFT JOIN personal_dual pd ON pd.id_persona = cu.id_persona
