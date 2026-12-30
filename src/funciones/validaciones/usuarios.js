@@ -98,6 +98,9 @@ export function validarActualizacionUsuario(id, b = {}) {
   return { id: validarId(id, 'Cuenta'), activo: activo ?? null, password: password ?? null }
 }
 
+const REGEX_LETRAS = /^\p{L}[\p{L}\s.'’-]*$/u
+const REGEX_GRADO = /^\p{L}[\p{L}\s.,()/-]*$/u
+const REGEX_TELEFONO = /^\d{10}$/
 // PUT /auth/me. `actual` es req.user. Solo las personas de origen LOCAL pueden cambiar su nombre.
 export function validarMiPerfil(b = {}, actual) {
   const correo = b.correo ? normalizarCorreo(b.correo) : actual.correo
@@ -106,6 +109,10 @@ export function validarMiPerfil(b = {}, actual) {
   // El Mentor de UE también captura su grado académico (los formatos lo piden junto al nombre)
   const grado_academico = actual.rol === 'MENTOR_UE' && b.grado_academico !== undefined ? opcional(b.grado_academico) : undefined
   validarLargos([['El teléfono', telefono, 30], ['El grado académico', grado_academico, 100]])
+  if (actual.rol === 'MENTOR_UE') {
+    if (b.telefono !== undefined && telefono && !REGEX_TELEFONO.test(telefono)) throw new HttpError(400, 'El teléfono debe tener 10 dígitos')
+    if (grado_academico && !REGEX_GRADO.test(grado_academico)) throw new HttpError(400, 'El grado académico solo lleva letras')
+  }
 
   let nombre = null
   if (actual.origen_datos === 'LOCAL' && b.nombre) {
@@ -115,6 +122,9 @@ export function validarMiPerfil(b = {}, actual) {
       // Si no lo manda se conserva el actual; con "" o null se borra a propósito
       apellido_materno: b.apellido_materno !== undefined ? b.apellido_materno : actual.apellido_materno,
     })
+  }
+  if (actual.rol === 'MENTOR_UE' && nombre && Object.values(nombre).some((v) => v && !REGEX_LETRAS.test(v))) {
+    throw new HttpError(400, 'El nombre y los apellidos solo llevan letras')
   }
   return { correo, telefono, nombre, grado_academico }
 }
