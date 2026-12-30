@@ -25,6 +25,8 @@ export const limitadorAcceso = rateLimit({
   limit: env.NUM_REQ_MAX_ACCESO,
   message: { error: 'Demasiados intentos fallidos, intenta de nuevo en unos minutos' },
   skipSuccessfulRequests: true,
+  // Un 5xx es falla nuestra (p. ej. la BD caída), no un intento fallido: no debe bloquear a nadie
+  requestWasSuccessful: (_req, res) => res.statusCode < 400 || res.statusCode >= 500,
   standardHeaders: true,
   legacyHeaders: false,
 })

@@ -28,5 +28,6 @@ router.get('/enlace/mentores', ...enlace, controllers.mentores.listar)
 router.post('/internal/personas/resolver', middlewares.verificaInternalToken, controllers.internal.resolver)
 router.get('/internal/personal-dual', middlewares.verificaInternalToken, controllers.internal.listar)
 router.get('/internal/personal-dual/:id', middlewares.verificaInternalToken, controllers.internal.obtener)
+router.get('/internal/cuentas/:id', middlewares.verificaInternalToken, controllers.internal.cuenta)
 
 export default router
